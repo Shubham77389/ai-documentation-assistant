@@ -2,6 +2,12 @@ from sentence_transformers import SentenceTransformer
 import numpy as np
 from app.pdf_loader import read_pdf
 from app.ai import answer_from_context
+from app.storage import (
+    save_documents,
+    load_documents,
+    save_embeddings,
+    load_embeddings
+)
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 document_chunks = []
@@ -38,6 +44,9 @@ def load_document(text, source):
         document_embeddings = np.vstack(
             [document_embeddings, new_embeddings]
         )
+
+    save_documents(document_chunks, document_sources)
+    save_embeddings(document_embeddings)
 
 def search_chunks(question, chunks, embeddings, top_k=3):
     question_embedding = model.encode([question])[0]
@@ -91,3 +100,5 @@ def clear_documents():
     document_chunks = []
     document_embeddings = None
     document_sources = []
+document_chunks, document_sources = load_documents()
+document_embeddings = load_embeddings()
