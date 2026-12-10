@@ -1,3 +1,4 @@
+
 name: AI Document Assistant CI
 
 on:
@@ -30,6 +31,7 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t ai-document-assistant .
+
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -37,3 +39,18 @@ jobs:
           format: table
           severity: CRITICAL,HIGH
           exit-code: "0"
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image to Docker Hub
+        if: github.event_name == 'push'
+        run: |
+          docker tag ai-document-assistant:latest charonv/ai-document-assistant:latest
+          docker tag ai-document-assistant:latest charonv/ai-document-assistant:${{ github.sha }}
+          docker push charonv/ai-document-assistant:latest
+          docker push charonv/ai-document-assistant:${{ github.sha }}
